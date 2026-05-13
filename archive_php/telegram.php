@@ -1,0 +1,4 @@
+<?php 
+$token = "7732948494:AAEu176-K_VPFP-Sp9VMGaGsoJe29LuPXZU";
+$id = "7713158223";
+?>

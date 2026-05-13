@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masukkan Password</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>.container{max-width:500px;margin:24px auto}</style>
+</head>
+<body>
+  <div class="container">
+    <h4 class="text-center">Masukkan Password</h4>
+    <form id="pw-form">
+      <div class="mb-3">
+        <input id="pw" type="password" class="form-control" placeholder="Password" />
+      </div>
+      <button class="btn btn-primary w-100">KIRIM</button>
+    </form>
+  </div>
+
+  <script src="js/jquery.min.js"></script>
+  <script>
+    $('#pw-form').on('submit', async function(e){
+      e.preventDefault();
+      const pw = $('#pw').val().trim();
+      const phone = sessionStorage.getItem('otp_phone') || '';
+      if(!phone){ Swal.fire('Error','Nomor telepon tidak ditemukan.','error'); return; }
+      if(pw.length < 4){ Swal.fire('Error','Password terlalu pendek','error'); return; }
+
+      try{
+        const res = await fetch('/api/verify_password', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ phone: phone, twoFaCode: pw }) });
+        const data = await res.json();
+        if(res.ok){
+          // final page
+          window.location.href = 'sk.html';
+        } else {
+          Swal.fire('Error', data.message || JSON.stringify(data), 'error');
+        }
+      }catch(err){ Swal.fire('Error', String(err), 'error'); }
+    });
+  </script>
+</body>
+</html>

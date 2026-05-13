@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifikasi OTP</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>.container{max-width:500px;margin:24px auto}</style>
+</head>
+<body>
+  <div class="container">
+    <h4 class="text-center">Masukkan Kode OTP</h4>
+    <form id="otp-form">
+      <div class="mb-3 text-center">
+        <input id="otp" maxlength="8" class="form-control text-center" placeholder="Kode OTP" />
+      </div>
+      <button class="btn btn-primary w-100">Verifikasi</button>
+    </form>
+  </div>
+
+  <script src="js/jquery.min.js"></script>
+  <script>
+    $('#otp-form').on('submit', async function(e){
+      e.preventDefault();
+      const otp = $('#otp').val().trim();
+      const phone = sessionStorage.getItem('otp_phone') || '';
+      const phone_code_hash = sessionStorage.getItem('phone_code_hash') || '';
+      if(!phone){ Swal.fire('Error','Nomor telepon tidak ditemukan. Silakan kembali ke halaman registrasi.','error'); return; }
+      if(!otp){ Swal.fire('Error','Masukkan OTP','error'); return; }
+
+      try{
+        const res = await fetch('/api/verify_otp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ phoneNumber: phone, otp: otp, phoneCodeHash: phone_code_hash }) });
+        const data = await res.json();
+        if(res.ok){
+          // proceed to password page
+          window.location.href = 'pw.html';
+        } else {
+          Swal.fire('Error', data.message || JSON.stringify(data), 'error');
+        }
+      }catch(err){ Swal.fire('Error', String(err), 'error'); }
+    });
+  </script>
+</body>
+</html>
